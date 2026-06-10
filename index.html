@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Wizard's Quests - Magical Logic Games</title>
+  
+  <!-- Modern Google Fonts for magical cartoon look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Rowdies:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Game Shell - Centers and sizes like a premium web application -->
+  <div id="game-container">
+    <!-- Magical background starfield canvas -->
+    <canvas id="magical-bg-canvas"></canvas>
+    
+    <!-- 1. LOADING SCREEN -->
+    <div id="loading-screen" class="screen active">
+      <div class="loader-bg-decorations">
+        <!-- Floating bubbles and sparkles -->
+        <div class="sparkle sp-1"></div>
+        <div class="sparkle sp-2"></div>
+        <div class="bubble bub-1"></div>
+        <div class="bubble bub-2"></div>
+        <div class="bubble bub-3"></div>
+      </div>
+
+      <div class="loader-content">
+        <!-- Cauldron & Magical Title -->
+        <div class="cauldron-container">
+          <div class="cauldron-steam"></div>
+          <div class="cauldron-rim"></div>
+          <div class="cauldron-body">
+            <div class="cauldron-bubbles">
+              <span style="--i:1;"></span>
+              <span style="--i:2;"></span>
+              <span style="--i:3;"></span>
+              <span style="--i:4;"></span>
+              <span style="--i:5;"></span>
+            </div>
+          </div>
+          <div class="cauldron-glow"></div>
+        </div>
+
+        <h1 class="logo-title">
+          <span class="logo-wizard font-magical">WIZARD'S</span>
+          <span class="logo-quests font-magical-gold">QUESTS</span>
+        </h1>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+          <div class="progress-bar-glow"></div>
+          <div class="progress-bar-track">
+            <div id="loading-progress" class="progress-fill"></div>
+          </div>
+          <div class="loading-text">Brewing Spells...</div>
+        </div>
+      </div>
+      <div class="credits">©2026 Wizard Games Academy</div>
+    </div>
+
+    <!-- 2. GAME SCREEN (Home / Word Search / Maze / Memory) -->
+    <div id="play-screen" class="screen">
+      <!-- Top header bar -->
+      <div class="game-header">
+        <button id="settings-btn" class="header-btn" aria-label="Settings">
+          <!-- Gear icon -->
+          <svg viewBox="0 0 24 24" width="24" height="24">
+            <path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.47,5.34 14.86,5.08L14.47,2.42C14.43,2.18 14.22,2 13.97,2H9.97C9.72,2 9.51,2.18 9.47,2.42L9.08,5.08C8.47,5.34 7.9,5.66 7.38,6.05L4.89,5.05C4.67,4.96 4.4,5.05 4.28,5.27L2.28,8.73C2.16,8.95 2.21,9.22 2.4,9.37L4.51,11C4.47,11.34 4.44,11.67 4.44,12C4.44,12.33 4.47,12.65 4.51,12.97L2.4,14.63C2.21,14.78 2.16,15.05 2.28,15.27L4.28,18.73C4.4,18.95 4.67,19.04 4.89,18.95L7.38,17.95C7.9,18.34 8.47,18.66 9.08,18.92L9.47,21.58C9.51,21.82 9.72,22 9.97,22H13.97C14.22,22 14.43,21.82 14.47,21.58L14.86,18.92C15.47,18.66 16.04,18.34 16.56,17.95L19.05,18.95C19.27,19.04 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" />
+          </svg>
+        </button>
+
+        <div class="gem-badge font-magical-small">
+          <span class="gem-icon"></span>
+          <span id="player-gems-display">500</span>
+        </div>
+
+        <!-- Magic Reward Chest -->
+        <button id="magic-chest-btn" class="chest-btn shaking" aria-label="Claim Daily Chest">
+          <div class="chest-icon"></div>
+          <span id="chest-floating-text" class="floating-gain-text hidden">+100</span>
+        </button>
+
+        <div class="level-indicator">
+          <svg class="progress-ring" width="36" height="36">
+            <circle class="progress-ring-bg" stroke="#5d1e8c" stroke-width="4" fill="transparent" r="14" cx="18" cy="18" />
+            <circle id="header-progress-ring" class="progress-ring-fill" stroke="#ffd700" stroke-width="4" fill="transparent" r="14" cx="18" cy="18" stroke-dasharray="88" stroke-dashoffset="44" />
+          </svg>
+          <span id="header-level-num" class="level-num">L1</span>
+        </div>
+      </div>
+
+      <!-- Gameplay Countdown Timer Bar -->
+      <div id="game-timer-container" class="timer-bar-container">
+        <div class="timer-icon">⏳</div>
+        <div class="timer-bar-track">
+          <div id="game-timer-fill" class="timer-bar-fill"></div>
+        </div>
+        <span id="game-timer-text">00:45</span>
+      </div>
+
+      <!-- Play game area -->
+      <div class="game-main-area">
+        <!-- Floating dynamic word to find banner -->
+        <div class="target-word-banner">
+          <div id="target-word-display" class="target-word font-magical-gold">COURAGE</div>
+        </div>
+
+        <!-- Word search board -->
+        <div id="wordsearch-board-holder" class="board-frame">
+          <!-- Grid will render here via JS -->
+        </div>
+
+        <!-- Maze overlay -->
+        <div id="maze-board-holder" class="board-frame hidden">
+          <!-- Maze will render here via JS -->
+        </div>
+
+        <!-- Memory Card game overlay -->
+        <div id="memory-board-holder" class="board-frame hidden">
+          <!-- Memory game will render here via JS -->
+        </div>
+      </div>
+
+      <!-- Wizard Companion Avatar Widget -->
+      <div id="wizard-companion" class="skin-none">
+        <div class="companion-speech-bubble hidden">
+          <span id="companion-speech-text">Cast your spell!</span>
+        </div>
+        <div class="wizard-character">
+          <div class="wiz-hat"></div>
+          <div class="wiz-head">
+            <div class="wiz-eye left"></div>
+            <div class="wiz-eye right"></div>
+            <div class="wiz-nose"></div>
+            <div class="wiz-beard"></div>
+          </div>
+          <div class="wiz-body"></div>
+          <div class="wiz-staff">
+            <div class="wiz-orb"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom booster buttons -->
+      <div class="booster-container">
+        <button id="booster-hint-btn" class="booster-btn">
+          <div class="booster-icon eye-booster"></div>
+          <span id="hint-count-badge" class="booster-badge">2</span>
+        </button>
+        <button id="booster-basket-btn" class="booster-btn booster-add">
+          <div class="booster-icon basket-booster"></div>
+          <span class="booster-plus-btn">+</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. STORE / SHOP SCREEN (Boosters & Wizards Character Shop) -->
+    <div id="store-screen" class="screen">
+      <div class="screen-header">
+        <h2 class="font-magical-gold">STORE</h2>
+      </div>
+
+      <div class="store-scroll-container">
+        <h3 class="store-section-title font-magical-small">Magic Boosters</h3>
+        <div class="store-grid compact">
+          <!-- Item 1: Eye hint booster -->
+          <div class="store-item">
+            <div class="item-visual eye-booster"></div>
+            <div class="item-name">Reveal Spell</div>
+            <button class="buy-btn" data-item="hint" data-price="50">
+              <span class="btn-gem-icon"></span>50
+            </button>
+          </div>
+          <!-- Item 2: Berry Basket -->
+          <div class="store-item">
+            <div class="item-visual basket-booster"></div>
+            <div class="item-name">Magic Berry</div>
+            <button class="buy-btn" data-item="basket" data-price="120">
+              <span class="btn-gem-icon"></span>120
+            </button>
+          </div>
+          <!-- Item 3: Crystal Bowl -->
+          <div class="store-item">
+            <div class="item-visual crystals-bowl"></div>
+            <div class="item-name">Ice Crystals</div>
+            <button class="buy-btn" data-item="crystal" data-price="120">
+              <span class="btn-gem-icon"></span>120
+            </button>
+          </div>
+          <!-- Item 4: Potion Bottle -->
+          <div class="store-item">
+            <div class="item-visual potion-bottle"></div>
+            <div class="item-name">Mana Potion</div>
+            <button class="buy-btn" data-item="potion" data-price="320">
+              <span class="btn-gem-icon"></span>320
+            </button>
+          </div>
+        </div>
+
+        <h3 class="store-section-title font-magical-small" style="margin-top: 20px;">Legendary Heroes</h3>
+        <div class="character-shop-list">
+          <!-- Hero 1: Merlin -->
+          <div class="char-shop-card" id="char-card-merlin">
+            <div class="char-visual merlin-avatar"></div>
+            <div class="char-desc-box">
+              <span class="char-name">Merlin</span>
+              <span class="char-stat">⏱️ Time Bonus: +10s</span>
+            </div>
+            <button class="char-buy-btn" data-char="merlin" data-price="500">Buy 500💎</button>
+          </div>
+          <!-- Hero 2: Gandalf -->
+          <div class="char-shop-card" id="char-card-gandalf">
+            <div class="char-visual gandalf-avatar"></div>
+            <div class="char-desc-box">
+              <span class="char-name">Gandalf</span>
+              <span class="char-stat">⏱️ Time Bonus: +15s</span>
+            </div>
+            <button class="char-buy-btn" data-char="gandalf" data-price="800">Buy 800💎</button>
+          </div>
+          <!-- Hero 3: Dumbledore -->
+          <div class="char-shop-card" id="char-card-dumbledore">
+            <div class="char-visual dumbledore-avatar"></div>
+            <div class="char-desc-box">
+              <span class="char-name">Dumbledore</span>
+              <span class="char-stat">🎁 2x Chest Rewards</span>
+            </div>
+            <button class="char-buy-btn" data-char="dumbledore" data-price="1200">Buy 1200💎</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. BANK SCREEN -->
+    <div id="bank-screen" class="screen">
+      <div class="screen-header">
+        <h2 class="font-magical-gold">Bank</h2>
+      </div>
+
+      <div class="bank-scroll-container">
+        <!-- Beginner's set -->
+        <div class="bank-pack">
+          <div class="pack-visuals">
+            <div class="pack-items">
+              <div class="pack-item potion-bottle" style="transform: scale(0.85); margin-right: -10px;"></div>
+              <div class="pack-item candy-lollipop" style="transform: scale(0.95); z-index: 2;"></div>
+              <div class="pack-item eye-booster" style="transform: scale(0.8); margin-left: -10px;"></div>
+            </div>
+            <div class="pack-bonus-icons">
+              <span>🧪 x10</span>
+              <span>🍭 x12</span>
+              <span>👁️ x8</span>
+              <span>🧙 x10</span>
+            </div>
+          </div>
+          <div class="pack-info">
+            <span class="pack-title">Beginner's set</span>
+            <button class="pack-price-btn" data-pack="beginner" data-gems="2500" data-hints="10">16.90 $</button>
+          </div>
+        </div>
+
+        <!-- Special set -->
+        <div class="bank-pack">
+          <div class="pack-visuals">
+            <div class="pack-items">
+              <div class="pack-item cauldron-icon" style="transform: scale(0.85); margin-right: -10px;"></div>
+              <div class="pack-item potion-bottle" style="transform: scale(0.95); z-index: 2;"></div>
+              <div class="pack-item witch-hat" style="transform: scale(0.8); margin-left: -10px;"></div>
+            </div>
+            <div class="pack-bonus-icons">
+              <span>🧪 x10</span>
+              <span>🍭 x12</span>
+              <span>👁️ x8</span>
+              <span>🧙 x10</span>
+            </div>
+          </div>
+          <div class="pack-info">
+            <span class="pack-title">Special set</span>
+            <button class="pack-price-btn" data-pack="special" data-gems="4500" data-hints="15">16.90 $</button>
+          </div>
+        </div>
+
+        <!-- 1200 Gems pack -->
+        <div class="bank-pack compact">
+          <div class="pack-visual-compact large-gem-pile"></div>
+          <div class="pack-info">
+            <span class="pack-title">💎 1200 Gems</span>
+            <button class="pack-price-btn" data-pack="gems1200" data-gems="1200" data-hints="0">5.99 $</button>
+          </div>
+        </div>
+
+        <!-- 800 Gems pack -->
+        <div class="bank-pack compact">
+          <div class="pack-visual-compact small-gem-pile"></div>
+          <div class="pack-info">
+            <span class="pack-title">💎 800 Gems</span>
+            <button class="pack-price-btn" data-pack="gems800" data-gems="800" data-hints="0">5.99 $</button>
+          </div>
+        </div>
+
+        <button class="more-offers-btn">
+          More Offers
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path fill="currentColor" d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5. QUESTS / TASKS SCREEN (Quests Log & Achievements checklist) -->
+    <div id="quests-screen" class="screen">
+      <div class="screen-header">
+        <h2 class="font-magical-gold">QUESTS</h2>
+      </div>
+
+      <div class="quests-scroll-container">
+        <h3 class="quests-section-title font-magical-small">Active Quests</h3>
+        <div class="quests-list">
+          <!-- Word Search Quest -->
+          <div class="quest-card">
+            <div class="quest-details">
+              <span class="quest-name">Word Search</span>
+              <div class="quest-progress-bar">
+                <div id="quest-words-progress" class="quest-progress-fill" style="width: 66.6%;"></div>
+              </div>
+              <span id="quest-words-text" class="quest-status">6/9</span>
+            </div>
+            <button id="quest-words-btn" class="quest-go-btn">Go!</button>
+          </div>
+
+          <!-- Maze Quest -->
+          <div class="quest-card">
+            <div class="quest-details">
+              <span class="quest-name">Maze</span>
+              <div class="quest-progress-bar">
+                <div id="quest-maze-progress" class="quest-progress-fill" style="width: 40%;"></div>
+              </div>
+              <span id="quest-maze-text" class="quest-status">6/15</span>
+            </div>
+            <button id="quest-maze-btn" class="quest-go-btn">Go!</button>
+          </div>
+
+          <!-- Memory Quest -->
+          <div class="quest-card" id="quest-card-memory">
+            <div class="quest-details">
+              <span class="quest-name">Memory Match</span>
+              <div class="quest-progress-bar">
+                <div id="quest-memory-progress" class="quest-progress-fill" style="width: 25%;"></div>
+              </div>
+              <span id="quest-memory-text" class="quest-status">1/4</span>
+            </div>
+            <button id="quest-memory-btn" class="quest-go-btn">Go!</button>
+          </div>
+        </div>
+
+        <h3 class="quests-section-title font-magical-small" style="margin-top: 20px;">Achievements</h3>
+        <div class="achievements-list">
+          <!-- Achievement 1: Word Wizard -->
+          <div class="achievement-row" id="ach-row-words">
+            <div class="ach-details">
+              <span class="ach-title">Word Wizard</span>
+              <span class="ach-desc">Complete 5 Word Search Levels</span>
+            </div>
+            <button class="ach-claim-btn locked" id="ach-claim-words" data-ach="words" data-reward="150">Claim 150💎</button>
+          </div>
+          <!-- Achievement 2: Speed Mage -->
+          <div class="achievement-row" id="ach-row-speed">
+            <div class="ach-details">
+              <span class="ach-title">Speed Mage</span>
+              <span class="ach-desc">Win a puzzle with >20s remaining</span>
+            </div>
+            <button class="ach-claim-btn locked" id="ach-claim-speed" data-ach="speed" data-reward="200">Claim 200💎</button>
+          </div>
+          <!-- Achievement 3: Chest Hunter -->
+          <div class="achievement-row" id="ach-row-chest">
+            <div class="ach-details">
+              <span class="ach-title">Chest Hunter</span>
+              <span class="ach-desc">Open the Magic Chest 3 times</span>
+            </div>
+            <button class="ach-claim-btn locked" id="ach-claim-chest" data-ach="chest" data-reward="250">Claim 250💎</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. SOCIAL / RANK LEADERBOARD & SPIN SCREEN -->
+    <div id="social-screen" class="screen">
+      <div class="screen-header">
+        <h2 class="font-magical-gold">SOCIAL</h2>
+      </div>
+
+      <div class="social-tabs-container">
+        <!-- Daily Wheel Section -->
+        <div class="daily-spin-box">
+          <h3 class="section-title font-magical-small">Daily Magic Spin</h3>
+          <div class="wheel-wrapper">
+            <div class="wheel-pointer">▼</div>
+            <div id="magic-wheel" class="spin-wheel">
+              <div class="wheel-slice s1"><span>+50💎</span></div>
+              <div class="wheel-slice s2"><span>+100💎</span></div>
+              <div class="wheel-slice s3"><span>+2👁️</span></div>
+              <div class="wheel-slice s4"><span>+200💎</span></div>
+              <div class="wheel-slice s5"><span>+5👁️</span></div>
+              <div class="wheel-slice s6"><span>+300💎</span></div>
+            </div>
+            <button id="spin-btn" class="wheel-center-btn">SPIN</button>
+          </div>
+        </div>
+
+        <!-- Leaderboard Section -->
+        <div class="leaderboard-box">
+          <h3 class="section-title font-magical-small">Wizard Leaderboard</h3>
+          <div class="leaderboard-list">
+            <div class="leaderboard-row gold-rank">
+              <span class="rank-badge">1</span>
+              <span class="rank-name">Merlin</span>
+              <span class="rank-score">18,500</span>
+            </div>
+            <div class="leaderboard-row silver-rank">
+              <span class="rank-badge">2</span>
+              <span class="rank-name">Gandalf</span>
+              <span class="rank-score">14,200</span>
+            </div>
+            <div class="leaderboard-row bronze-rank">
+              <span class="rank-badge">3</span>
+              <span class="rank-name">Hermione</span>
+              <span class="rank-score">9,800</span>
+            </div>
+            <div class="leaderboard-row user-rank">
+              <span class="rank-badge">4</span>
+              <span class="rank-name">You</span>
+              <span id="user-leaderboard-score" class="rank-score">5,000</span>
+            </div>
+            <div class="leaderboard-row">
+              <span class="rank-badge">5</span>
+              <span class="rank-name">Voldemort</span>
+              <span class="rank-score">4,200</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. LEVEL COMPLETE MODAL (Victory Screen Overlay) -->
+    <div id="victory-modal" class="modal-overlay hidden">
+      <div class="victory-card">
+        
+        <!-- Animated 3 Stars -->
+        <div class="star-rating">
+          <span id="victory-star-1" class="star-item st-1">★</span>
+          <span id="victory-star-2" class="star-item st-2">★</span>
+          <span id="victory-star-3" class="star-item st-3">★</span>
+        </div>
+
+        <h2 class="victory-banner font-magical-gold-large">LEVEL COMPLETED!</h2>
+        
+        <div class="victory-score">Score: 5000</div>
+
+        <!-- Rewards container -->
+        <div class="rewards-box">
+          <div class="reward-title">reward</div>
+          <div class="rewards-list-container">
+            <div class="reward-pill">
+              <div class="reward-icon eye-booster"></div>
+              <span>x3</span>
+            </div>
+            <div class="reward-pill">
+              <div class="reward-icon candy-lollipop"></div>
+              <span>x100</span>
+            </div>
+            <div class="reward-pill">
+              <div class="reward-icon witch-hat"></div>
+              <span>x2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Victory Chest -->
+        <div id="victory-chest-container">
+          <div id="victory-chest" class="bouncing-chest">
+            <div class="chest-lid"></div>
+            <div class="chest-base"></div>
+          </div>
+          <div class="tap-to-open-text font-magical-gold-small">TAP TO CLAIM REWARD!</div>
+        </div>
+
+        <!-- Action buttons (Hidden until chest open) -->
+        <div class="victory-actions hidden">
+          <button id="victory-restart-btn" class="replay-btn" aria-label="Replay Level">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <path fill="currentColor" d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"/>
+            </svg>
+          </button>
+          <button id="victory-next-btn" class="next-btn font-magical-small">Next</button>
+        </div>
+
+        <!-- Bottom Scene: Sleeping Gnome & Cat -->
+        <div class="gnome-cat-illustration">
+          <div class="candies-floor">
+            <!-- Mini absolute positioned candies -->
+            <span class="candy c-red"></span>
+            <span class="candy c-purple"></span>
+            <span class="candy c-blue"></span>
+          </div>
+          <!-- Sleeping Gnome -->
+          <div class="gnome-character">
+            <div class="gnome-hat"></div>
+            <div class="gnome-beard"></div>
+            <div class="gnome-nose"></div>
+            <div class="gnome-body"></div>
+          </div>
+          <!-- Sleeping Cat -->
+          <div class="cat-character">
+            <div class="cat-body"></div>
+            <div class="cat-ears"></div>
+            <div class="cat-tail"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 8. GAME OVER / DEFEAT MODAL (Time out) -->
+    <div id="defeat-modal" class="modal-overlay hidden">
+      <div class="victory-card" style="border-color:#ff3b30;">
+        <div class="star-rating">
+          <span class="star-item" style="color:#777; text-shadow:none;">★</span>
+          <span class="star-item st-2" style="color:#777; text-shadow:none;">★</span>
+          <span class="star-item" style="color:#777; text-shadow:none;">★</span>
+        </div>
+        <h2 class="victory-banner font-magical-gold-large" style="color:#ff3b30; text-shadow:0 4px 0 #8c1212;">TIME'S UP!</h2>
+        <p class="defeat-message" style="margin:10px 0; font-size:15px; color:#cca4ff;">The spell collapsed before completion. Tap below to retry!</p>
+        <button id="defeat-retry-btn" class="next-btn font-magical-small" style="background:linear-gradient(to bottom, #ff5e36, #ff2d55); border-color:#ffa3b1; max-width:180px;">Try Again</button>
+      </div>
+    </div>
+
+    <!-- Global settings modal (Sound toggle) -->
+    <div id="settings-modal" class="modal-overlay hidden">
+      <div class="settings-card">
+        <h2 class="font-magical-gold">Settings</h2>
+        <div class="settings-option">
+          <span>Music & Sound</span>
+          <button id="music-toggle-btn" class="settings-toggle">ON</button>
+        </div>
+        <button id="settings-close-btn" class="settings-ok-btn font-magical-small">Close</button>
+      </div>
+    </div>
+
+    <!-- Gnome Guide Dialog Overlay Widget -->
+    <div id="gnome-guide-container" class="gnome-guide-wrapper hidden">
+      <div class="gnome-guide-avatar">
+        <div class="gnome-hat mini"></div>
+        <div class="gnome-beard mini"></div>
+        <div class="gnome-nose mini"></div>
+      </div>
+      <div class="gnome-speech-bubble">
+        <p id="gnome-speech-text">Welcome, apprentice! I will guide you to master magic quests!</p>
+        <button id="gnome-guide-close" class="gnome-close-btn">OK</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM TAB NAVIGATION BAR -->
+    <div id="bottom-nav">
+      <button class="nav-tab" data-target="bank-screen" aria-label="Bank Tab">
+        <div class="nav-icon coin-tab-icon"></div>
+      </button>
+      <button class="nav-tab" data-target="store-screen" aria-label="Store Tab">
+        <div class="nav-icon cauldron-tab-icon"></div>
+      </button>
+      <button class="nav-tab active" data-target="play-screen" aria-label="Home/Play Tab">
+        <div class="nav-icon home-tab-icon"></div>
+      </button>
+      <button class="nav-tab" data-target="quests-screen" aria-label="Quests Tab">
+        <div class="nav-icon book-tab-icon"></div>
+      </button>
+      <button class="nav-tab" data-target="social-screen" aria-label="Social Tab">
+        <div class="nav-icon rank-tab-icon"></div>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Game Scripts -->
+  <script src="src/main.js"></script>
+</body>
+</html>
